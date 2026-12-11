@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>棧板計算小工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #edf0f3;
+        --surface: #ffffff;
+        --surface-2: #f6f8f9;
+        --ink: #1d2733;
+        --ink-soft: #5b6a78;
+        --line: #d7dee4;
+        --accent: #c2410c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdf0e7;
+        --result-bg: #1d2733;
+        --result-ink: #f4f7f9;
+        --result-soft: #9fb0bf;
+        --result-accent: #fbbf24;
+        --warn-bg: #fef3c7;
+        --warn-ink: #92400e;
+        --box-fill: #fde8d7;
+        --box-line: #c2410c;
+        --pallet-fill: #8a6d4f;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12181f;
+          --surface: #1c242e;
+          --surface-2: #232e3a;
+          --ink: #e8eef3;
+          --ink-soft: #9fb0bf;
+          --line: #33414f;
+          --accent: #fb923c;
+          --accent-ink: #1d2733;
+          --accent-soft: #33241a;
+          --result-bg: #0b0f14;
+          --result-ink: #f4f7f9;
+          --result-soft: #8fa2b3;
+          --result-accent: #fbbf24;
+          --warn-bg: #3a2f14;
+          --warn-ink: #fcd34d;
+          --box-fill: #3d2c1e;
+          --box-line: #fb923c;
+          --pallet-fill: #a5855f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+      h1 { font-size: 1.55rem; font-weight: 900; margin: 4px 0 4px; letter-spacing: .01em; }
+      .lede { color: var(--ink-soft); margin: 0 0 20px; font-size: .95rem; }
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 16px;
+        margin-bottom: 16px;
+      }
+      h2 {
+        font-size: 1.02rem; font-weight: 700; margin: 0 0 4px;
+        display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      }
+      h2 .hint { font-size: .8rem; font-weight: 400; color: var(--ink-soft); }
+      label { display: block; font-size: .82rem; font-weight: 500; color: var(--ink-soft); margin-bottom: 4px; }
+      input[type="text"], input[type="number"] {
+        width: 100%;
+        font: inherit; font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 10px;
+        font-variant-numeric: tabular-nums;
+      }
+      input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      input.invalid { border-color: #dc2626; outline-color: #dc2626; }
+      select {
+        width: 100%;
+        font: inherit; font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 10px;
+      }
+      select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .spec-note {
+        font-size: .85rem; margin: 8px 0 0;
+        background: var(--accent-soft); color: var(--ink);
+        border-radius: 9px; padding: 8px 10px;
+      }
+
+      /* 尺寸格 */
+      .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+      .dims-2 { grid-template-columns: repeat(2, 1fr); }
+      .dims-4 { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 560px) { .dims-4 { grid-template-columns: repeat(2, 1fr); } .dims-2 { grid-template-columns: 1fr 1fr; } }
+      .unit-note { font-size: .8rem; color: var(--ink-soft); margin-top: 8px; }
+
+      /* 結果 */
+      .result {
+        background: var(--result-bg); color: var(--result-ink);
+        border-radius: var(--radius);
+        padding: 20px 18px;
+        margin-bottom: 16px;
+      }
+      .result h2 { color: var(--result-ink); margin-bottom: 12px; }
+      .big-line {
+        font-size: 1.5rem; font-weight: 900; line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+        margin: 2px 0 2px;
+      }
+      .big-line .dim-sep { color: var(--result-soft); font-weight: 500; padding: 0 2px; }
+      .big-sub { color: var(--result-soft); font-size: .88rem; margin-bottom: 14px; }
+      .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+      @media (max-width: 560px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+      .stat { border-top: 1px solid rgba(159,176,191,.35); padding-top: 8px; }
+      .stat .k { font-size: .78rem; color: var(--result-soft); }
+      .stat .v { font-size: 1.18rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .stat .v small { font-size: .8rem; font-weight: 500; color: var(--result-soft); }
+      .stat .v em { font-style: normal; color: var(--result-accent); }
+      .warn {
+        background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: 9px; padding: 10px 12px; font-size: .9rem;
+        margin-bottom: 12px; display: none;
+      }
+      .warn.show { display: block; }
+      .copy-btn {
+        margin-top: 16px; width: 100%;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 10px;
+        font: inherit; font-weight: 700; font-size: 1rem;
+        padding: 12px; cursor: pointer; min-height: 48px;
+      }
+      .copy-btn:active { opacity: .85; }
+      .copy-btn.done { background: #15803d; color: #fff; }
+
+      /* 排列圖 */
+      .diagram { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: start; margin-top: 6px; }
+      @media (max-width: 560px) { .diagram { grid-template-columns: 1fr; } }
+      .topview {
+        border: 2px solid var(--pallet-fill);
+        border-radius: 4px;
+        padding: 5px;
+        background: var(--surface-2);
+        display: grid; gap: 3px;
+        max-width: 340px;
+      }
+      .topview .cell {
+        background: var(--box-fill);
+        border: 1.5px solid var(--box-line);
+        border-radius: 3px;
+        min-height: 14px;
+      }
+      .sideview { display: flex; flex-direction: column-reverse; gap: 2px; width: 120px; }
+      .sideview .layer { background: var(--box-fill); border: 1.5px solid var(--box-line); border-radius: 2px; height: 13px; }
+      .sideview .base { background: var(--pallet-fill); border-radius: 2px; height: 9px; }
+      .diagram figcaption { font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
+      figure { margin: 0; }
+      .foot-note { font-size: .82rem; color: var(--ink-soft); text-align: center; margin-top: 4px; }
+      .reset-btn {
+        background: none; border: none; color: var(--ink-soft);
+        font: inherit; font-size: .85rem; cursor: pointer;
+        text-decoration: underline; padding: 10px 14px; min-height: 40px;
+      }
+      .actions-row { text-align: center; }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>棧板計算小工具</h1>
+      <p class="lede">輸入總箱數、紙箱尺寸（mm）與棧板尺寸，重點算出要疊幾層、加上棧板後的整板總高度與總毛重。</p>
+
+      <!-- 貨物總量 -->
+      <section class="card" aria-labelledby="h-total">
+        <h2 id="h-total">貨物總量 <span class="hint">不用分批列出，只填合計即可；箱數可寫成 6+1</span></h2>
+        <div class="dims dims-2">
+          <div>
+            <label for="totalBoxes">總箱數（箱）</label>
+            <input type="text" id="totalBoxes" inputmode="numeric" placeholder="例：24 或 6+1+16+1" />
+          </div>
+          <div>
+            <label for="goodsWeight">貨物毛重合計（kg）</label>
+            <input type="number" id="goodsWeight" inputmode="decimal" min="0" step="any" placeholder="例：264.31" />
+          </div>
+        </div>
+        <p class="unit-note">多批貨放在同一棧板時，先把箱數與毛重加總後填入這裡即可。</p>
+      </section>
+
+      <!-- 紙箱尺寸 -->
+      <section class="card" aria-labelledby="h-carton">
+        <h2 id="h-carton">紙箱尺寸 <span class="hint">單位 mm，同一棧板以同一個紙箱尺寸計算</span></h2>
+        <div class="dims">
+          <div>
+            <label for="cartonL">長（mm）</label>
+            <input type="number" id="cartonL" inputmode="decimal" min="0" step="any" placeholder="例：240" />
+          </div>
+          <div>
+            <label for="cartonW">寬（mm）</label>
+            <input type="number" id="cartonW" inputmode="decimal" min="0" step="any" placeholder="例：240" />
+          </div>
+          <div>
+            <label for="cartonH">高（mm）</label>
+            <input type="number" id="cartonH" inputmode="decimal" min="0" step="any" placeholder="例：130" />
+          </div>
+        </div>
+        <p class="unit-note">紙箱尺寸以 mm 輸入，計算時自動換算成公分（10 mm ＝ 1 公分）；結果的整板尺寸與高度仍以公分顯示。</p>
+      </section>
+
+      <!-- 棧板尺寸 -->
+      <section class="card" aria-labelledby="h-pallet">
+        <h2 id="h-pallet">棧板尺寸 <span class="hint">長寬自己輸入；符合常用尺寸時，高度與重量會自動帶入</span></h2>
+        <div class="dims dims-4">
+          <div>
+            <label for="palletL">棧板長（公分）</label>
+            <input type="number" id="palletL" inputmode="decimal" min="0" step="any" placeholder="例：120" />
+          </div>
+          <div>
+            <label for="palletW">棧板寬（公分）</label>
+            <input type="number" id="palletW" inputmode="decimal" min="0" step="any" placeholder="例：100" />
+          </div>
+          <div>
+            <label for="palletH">棧板高度（公分）</label>
+            <input type="number" id="palletH" inputmode="decimal" min="0" step="any" value="12" />
+          </div>
+          <div>
+            <label for="palletWeight">棧板＋上蓋／四邊條（kg）</label>
+            <input type="number" id="palletWeight" inputmode="decimal" min="0" step="any" value="33" />
+          </div>
+        </div>
+        <p class="spec-note" id="specNote" hidden></p>
+        <p class="unit-note">輸入棧板長、寬後，若符合常用尺寸，會自動帶入棧板高度與「棧板＋上蓋／四邊條」重量，帶入後仍可手動修改；沒有自動帶入的欄位請自行填寫。側板與支柱為固定重量，已包含在棧板重量內，不另行計算。</p>
+      </section>
+
+      <!-- 結果 -->
+      <section class="result" aria-labelledby="h-result">
+        <h2 id="h-result">計算結果</h2>
+        <div class="warn" id="warnBox" role="alert"></div>
+        <div class="big-line" id="bigDims">— × — × —</div>
+        <div class="big-sub" id="bigSub">整板尺寸（長 × 寬 × 總高度，公分）</div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">整板總高度（含棧板）</div><div class="v" id="rTotalH">—</div></div>
+          <div class="stat"><div class="k">總毛重（含棧板）</div><div class="v" id="rWeight">—</div></div>
+          <div class="stat"><div class="k">總箱數</div><div class="v" id="rBoxes">—</div></div>
+          <div class="stat"><div class="k">每層箱數</div><div class="v" id="rPerLayer">—</div></div>
+          <div class="stat"><div class="k">需要層數</div><div class="v" id="rLayers">—</div></div>
+          <div class="stat"><div class="k">貨物高度（不含棧板）</div><div class="v" id="rCargoH">—</div></div>
+          <div class="stat"><div class="k">體積（才）</div><div class="v" id="rCbm">—</div></div>
+        </div>
+        <button type="button" class="copy-btn" id="copyBtn">複製結果文字</button>
+      </section>
+
+      <!-- 排列圖 -->
+      <section class="card" aria-labelledby="h-diagram">
+        <h2 id="h-diagram">擺放示意 <span class="hint">上圖為每層俯視排列，右圖為側面疊層</span></h2>
+        <div class="diagram">
+          <figure>
+            <div class="topview" id="topView"><div class="cell"></div></div>
+            <figcaption id="topCaption">填入紙箱與棧板尺寸後顯示每層排列。</figcaption>
+          </figure>
+          <figure>
+            <div class="sideview" id="sideView"><div class="base"></div></div>
+            <figcaption id="sideCaption">棕色為棧板本體。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="actions-row">
+        <button type="button" class="reset-btn" id="resetBtn">清除重填</button>
+      </div>
+      <p class="foot-note">整板總高度 = 紙箱高 × 層數 ＋ 棧板高度；總毛重 = 貨物毛重合計 ＋ 棧板＋上蓋／四邊條（側板與支柱已含在固定重量內）。</p>
+    </div>
+
+    <script>
+      (function () {
+        function parseBoxes(str) {
+          if (str == null) return { ok: true, value: 0 };
+          var parts = String(str).split('+').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+          if (!parts.length) return { ok: true, value: 0 };
+          var sum = 0;
+          for (var i = 0; i < parts.length; i++) {
+            if (!/^\d+$/.test(parts[i])) return { ok: false, value: 0 };
+            sum += parseInt(parts[i], 10);
+          }
+          return { ok: true, value: sum };
+        }
+
+        function num(id) {
+          var v = parseFloat(document.getElementById(id).value);
+          return isNaN(v) || v < 0 ? 0 : v;
+        }
+
+        function fmt(n, dec) {
+          if (!isFinite(n)) return '—';
+          var s = n.toFixed(dec == null ? 2 : dec);
+          if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+          return s;
+        }
+
+        var lastSummary = '';
+
+        // 常用棧板尺寸對照：kg 為「棧板＋上蓋／四邊條」合計。
+        // 此對照只用來自動帶入，不顯示在畫面上。
+        var SIZE_TABLE = [
+          { l: 120, w: 80, h: 12, kg: 26 },
+          { l: 114, w: 82, h: 12, kg: 26 },
+          { l: 107, w: 63, h: 12, kg: 19 },
+          { l: 107, w: 31, h: 12, kg: 12.5 },
+          { l: 91, w: 91, h: 12, kg: 20 },
+          { l: 76, w: 78, h: 12, kg: 13 },
+          { l: 76, w: 76, h: 12, kg: 13 },
+          { l: 80, w: 80, h: 12, kg: 13 }
+        ];
+
+        function findSize(l, w) {
+          for (var i = 0; i < SIZE_TABLE.length; i++) {
+            var s = SIZE_TABLE[i];
+            if ((Math.abs(s.l - l) < 0.001 && Math.abs(s.w - w) < 0.001) ||
+                (Math.abs(s.l - w) < 0.001 && Math.abs(s.w - l) < 0.001)) return s;
+          }
+          return null;
+        }
+
+        // 輸入棧板長寬後，若符合常用尺寸就自動帶入高度與重量；
+        // 使用者手動改過的欄位不覆蓋，換成另一個符合的尺寸時才重新帶入。
+        var lastMatchKey = '', hTouched = false, wTouched = false;
+        function autofill() {
+          var pl = num('palletL'), pw = num('palletW');
+          var s = (pl > 0 && pw > 0) ? findSize(pl, pw) : null;
+          if (!s) { lastMatchKey = ''; return; }
+          var key = s.l + 'x' + s.w;
+          if (key !== lastMatchKey) { hTouched = false; wTouched = false; lastMatchKey = key; }
+          if (!hTouched) document.getElementById('palletH').value = s.h;
+          if (!wTouched) document.getElementById('palletWeight').value = s.kg;
+        }
+
+        function calc() {
+          // 貨物總量（不分批）
+          var boxInput = document.getElementById('totalBoxes');
+          var parsed = parseBoxes(boxInput.value);
+          boxInput.classList.toggle('invalid', !parsed.ok);
+          var boxesBad = !parsed.ok;
+          var totalBoxes = parsed.value;
+          var goodsWeight = num('goodsWeight');
+
+          // 尺寸（紙箱以 mm 輸入，換算成公分計算；棧板以公分輸入）
+          var clMm = num('cartonL'), cwMm = num('cartonW'), chMm = num('cartonH');
+          var cl = clMm / 10, cw = cwMm / 10, ch = chMm / 10;
+          var pl = num('palletL'), pw = num('palletW'), ph = num('palletH'), pwt = num('palletWeight');
+
+          // 尺寸對照帶入說明（只顯示帶入的數值；欄位被改過時提醒以目前輸入為準）
+          var sizeSpec = (pl > 0 && pw > 0) ? findSize(pl, pw) : null;
+          var specNote = document.getElementById('specNote');
+          if (sizeSpec) {
+            var note = '已依棧板尺寸 ' + fmt(sizeSpec.l, 1) + ' × ' + fmt(sizeSpec.w, 1) + ' 自動帶入：棧板高 ' + fmt(sizeSpec.h, 1) + ' 公分、棧板＋上蓋／四邊條 ' + fmt(sizeSpec.kg, 1) + ' kg。';
+            var differs = Math.abs(ph - sizeSpec.h) > 0.001 || Math.abs(pwt - sizeSpec.kg) > 0.001;
+            if (differs) note += '（欄位已手動調整，以目前輸入為準）';
+            specNote.textContent = note;
+            specNote.hidden = false;
+          } else {
+            specNote.hidden = true;
+            specNote.textContent = '';
+          }
+
+          var warn = document.getElementById('warnBox');
+          var warnMsg = '';
+          if (boxesBad) warnMsg = '箱數欄位有無法辨識的寫法，請用數字，或用 + 號相加（例如 6+1）。';
+
+          // 每層排列：比較兩種方向
+          var perLayer = 0, alongL = 0, alongW = 0;
+          if (cl > 0 && cw > 0 && pl > 0 && pw > 0) {
+            var aL = Math.floor(pl / cl), aW = Math.floor(pw / cw);
+            var bL = Math.floor(pl / cw), bW = Math.floor(pw / cl);
+            if (aL * aW >= bL * bW) { alongL = aL; alongW = aW; }
+            else { alongL = bL; alongW = bW; }
+            perLayer = alongL * alongW;
+            if (perLayer === 0 && !warnMsg) warnMsg = '這個紙箱尺寸放不進目前的棧板，請確認紙箱與棧板尺寸。';
+          }
+          if (!warnMsg && cl > 0 && cw > 0 && (pl <= 0 || pw <= 0)) {
+            warnMsg = '請輸入這次使用的棧板長與寬，才能計算每層可以放幾箱。';
+          }
+          warn.textContent = warnMsg;
+          warn.classList.toggle('show', !!warnMsg);
+
+          var layers = perLayer > 0 && totalBoxes > 0 ? Math.ceil(totalBoxes / perLayer) : 0;
+          var lastLayer = layers > 0 ? totalBoxes - (layers - 1) * perLayer : 0;
+          var cargoH = layers * ch;
+          var totalH = cargoH + ph;
+          var totalWeight = goodsWeight + pwt;
+          var cbm = pl * pw * totalH / 1000000;
+          var tsai = cbm * 35.3147; // 1 立方公尺 = 35.3147 才（1 才 = 1 立方英尺）
+
+          var ready = totalBoxes > 0 && perLayer > 0 && ch > 0;
+          var bigDims = document.getElementById('bigDims');
+          var rTotalH = document.getElementById('rTotalH');
+          var rWeight = document.getElementById('rWeight');
+          var rBoxes = document.getElementById('rBoxes');
+          var rPerLayer = document.getElementById('rPerLayer');
+          var rLayers = document.getElementById('rLayers');
+          var rCargoH = document.getElementById('rCargoH');
+          var rCbm = document.getElementById('rCbm');
+
+          if (ready) {
+            bigDims.innerHTML = fmt(pl, 1) + '<span class="dim-sep">×</span>' + fmt(pw, 1) + '<span class="dim-sep">×</span>' + fmt(totalH);
+            rTotalH.innerHTML = '<em>' + fmt(totalH) + '</em> <small>公分</small>';
+            rWeight.innerHTML = fmt(totalWeight) + ' <small>kg</small>';
+            rBoxes.innerHTML = totalBoxes + ' <small>箱</small>';
+            rPerLayer.innerHTML = perLayer + ' <small>箱（' + alongL + ' × ' + alongW + '）</small>';
+            rLayers.innerHTML = layers + ' <small>層</small>' + (layers > 1 ? ' <small>最上層 ' + lastLayer + ' 箱</small>' : '');
+            rCargoH.innerHTML = fmt(cargoH) + ' <small>公分</small>';
+            rCbm.innerHTML = fmt(tsai, 1) + ' <small>才</small> <small>（' + fmt(cbm, 3) + ' 立方公尺）</small>';
+          } else {
+            bigDims.textContent = '— × — × —';
+            rTotalH.textContent = '—'; rWeight.textContent = '—'; rBoxes.textContent = '—'; rPerLayer.textContent = '—';
+            rLayers.textContent = '—'; rCargoH.textContent = '—'; rCbm.textContent = '—';
+            if (perLayer > 0) rPerLayer.innerHTML = perLayer + ' <small>箱（' + alongL + ' × ' + alongW + '）</small>';
+            if (totalBoxes > 0) rBoxes.innerHTML = totalBoxes + ' <small>箱</small>';
+          }
+
+          // 排列圖
+          var topView = document.getElementById('topView');
+          var topCaption = document.getElementById('topCaption');
+          topView.innerHTML = '';
+          if (perLayer > 0 && perLayer <= 200) {
+            topView.style.gridTemplateColumns = 'repeat(' + alongL + ', 1fr)';
+            var ratio = (alongL >= alongW) ? (cl / cw) : (cw / cl);
+            for (var i = 0; i < perLayer; i++) {
+              var cell = document.createElement('div');
+              cell.className = 'cell';
+              cell.style.aspectRatio = (isFinite(ratio) && ratio > 0 ? ratio : 1) + ' / 1';
+              topView.appendChild(cell);
+            }
+            topCaption.textContent = '每層 ' + perLayer + ' 箱：沿棧板長邊 ' + alongL + ' 箱、寬邊 ' + alongW + ' 箱。外框為棧板 ' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分。';
+          } else if (perLayer > 200) {
+            topView.style.gridTemplateColumns = '1fr';
+            var cell2 = document.createElement('div');
+            cell2.className = 'cell';
+            topView.appendChild(cell2);
+            topCaption.textContent = '每層 ' + perLayer + ' 箱（數量較多，示意圖略）。';
+          } else {
+            topView.style.gridTemplateColumns = '1fr';
+            var cell3 = document.createElement('div');
+            cell3.className = 'cell';
+            topView.appendChild(cell3);
+            topCaption.textContent = '填入紙箱與棧板尺寸後顯示每層排列。';
+          }
+
+          var sideView = document.getElementById('sideView');
+          var sideCaption = document.getElementById('sideCaption');
+          sideView.innerHTML = '<div class="base"></div>';
+          if (layers > 0) {
+            var showLayers = Math.min(layers, 30);
+            for (var j = 0; j < showLayers; j++) {
+              var bar = document.createElement('div');
+              bar.className = 'layer';
+              sideView.appendChild(bar);
+            }
+            sideCaption.textContent = '共 ' + layers + ' 層' + (layers > 30 ? '（圖示前 30 層）' : '') + '，棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
+          } else {
+            sideCaption.textContent = '棕色為棧板本體。';
+          }
+
+          // 複製用文字
+          if (ready) {
+            var lines = [];
+            lines.push('棧板計算結果');
+            lines.push('總箱數：' + totalBoxes + ' 箱');
+            lines.push('貨物毛重合計：' + fmt(goodsWeight) + ' kg');
+            lines.push('紙箱尺寸：' + fmt(clMm, 1) + ' × ' + fmt(cwMm, 1) + ' × ' + fmt(chMm, 1) + ' mm');
+            lines.push('每層 ' + perLayer + ' 箱（' + alongL + ' × ' + alongW + '），共 ' + layers + ' 層' + (layers > 1 ? '，最上層 ' + lastLayer + ' 箱' : ''));
+            lines.push('棧板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分，棧板高度 ' + fmt(ph, 1) + ' 公分');
+            lines.push('貨物高度：' + fmt(cargoH) + ' 公分（紙箱高 × ' + layers + ' 層）');
+            lines.push('整板總高度：' + fmt(totalH) + ' 公分（貨物高度 ＋ 棧板高度）');
+            lines.push('整板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' × ' + fmt(totalH) + ' 公分');
+            lines.push('總毛重：' + fmt(totalWeight) + ' kg（含棧板＋上蓋／四邊條 ' + fmt(pwt) + ' kg，側板與支柱已含在固定重量內）');
+            lines.push('體積：' + fmt(tsai, 1) + ' 才（' + fmt(cbm, 3) + ' 立方公尺）');
+            lastSummary = lines.join('\n');
+          } else {
+            lastSummary = '';
+          }
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', function () {
+          document.getElementById('totalBoxes').value = '';
+          document.getElementById('goodsWeight').value = '';
+          ['cartonL', 'cartonW', 'cartonH'].forEach(function (id) { document.getElementById(id).value = ''; });
+          lastMatchKey = ''; hTouched = false; wTouched = false;
+          document.getElementById('palletL').value = '';
+          document.getElementById('palletW').value = '';
+          document.getElementById('palletH').value = 12;
+          document.getElementById('palletWeight').value = 33;
+          calc();
+        });
+
+        document.getElementById('palletL').addEventListener('input', autofill);
+        document.getElementById('palletW').addEventListener('input', autofill);
+        document.getElementById('palletH').addEventListener('input', function () { hTouched = true; });
+        document.getElementById('palletWeight').addEventListener('input', function () { wTouched = true; });
+
+        var copyBtn = document.getElementById('copyBtn');
+        copyBtn.addEventListener('click', function () {
+          if (!lastSummary) {
+            copyBtn.textContent = '請先填入箱數與紙箱尺寸';
+            setTimeout(function () { copyBtn.textContent = '複製結果文字'; }, 1600);
+            return;
+          }
+          function done() {
+            copyBtn.textContent = '已複製 ✓';
+            copyBtn.classList.add('done');
+            setTimeout(function () { copyBtn.textContent = '複製結果文字'; copyBtn.classList.remove('done'); }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastSummary).then(done, function () { fallbackCopy(); done(); });
+          } else { fallbackCopy(); done(); }
+          function fallbackCopy() {
+            var ta = document.createElement('textarea');
+            ta.value = lastSummary;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+          }
+        });
+
+        document.addEventListener('input', calc);
+        calc();
+      })();
+    </script>
+  </body>
+</html>
