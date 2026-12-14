@@ -221,7 +221,7 @@
             <div><label for="cartonH">高（mm）</label><input type="number" id="cartonH" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
           </div>
         </div>
-        <div class="carton-group">
+        <div class="carton-group" id="cartonGroup2" hidden>
           <h3>紙箱 2 （選填，沒有就留空）</h3>
           <div class="dims dims-4">
             <div><label for="boxes2">箱數（箱）</label><input type="text" id="boxes2" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
@@ -230,7 +230,7 @@
             <div><label for="cartonH2">高（mm）</label><input type="number" id="cartonH2" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
           </div>
         </div>
-        <div class="carton-group">
+        <div class="carton-group" id="cartonGroup3" hidden>
           <h3>紙箱 3 （選填，沒有就留空）</h3>
           <div class="dims dims-4">
             <div><label for="boxes3">箱數（箱）</label><input type="text" id="boxes3" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
@@ -239,6 +239,7 @@
             <div><label for="cartonH3">高（mm）</label><input type="number" id="cartonH3" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
           </div>
         </div>
+        <button type="button" class="reset-btn" id="addCartonBtn" style="margin-top:14px">＋ 新增一種紙箱</button>
         <p class="unit-note">每種紙箱各自計算每層箱數與層數，貨物高度為各種類高度相加。紙箱尺寸以 mm 輸入，計算時自動換算成公分；結果仍以公分顯示。</p>
       </section>
 
@@ -525,9 +526,21 @@
           }
         }
 
+        var addCartonBtn = document.getElementById('addCartonBtn');
+        addCartonBtn.addEventListener('click', function () {
+          var g2 = document.getElementById('cartonGroup2');
+          var g3 = document.getElementById('cartonGroup3');
+          if (g2.hidden) { g2.hidden = false; }
+          else if (g3.hidden) { g3.hidden = false; addCartonBtn.hidden = true; }
+          calc();
+        });
+
         document.getElementById('resetBtn').addEventListener('click', function () {
           document.getElementById('goodsWeight').value = '';
           ['boxes', 'cartonL', 'cartonW', 'cartonH', 'boxes2', 'cartonL2', 'cartonW2', 'cartonH2', 'boxes3', 'cartonL3', 'cartonW3', 'cartonH3'].forEach(function (id) { document.getElementById(id).value = ''; });
+          document.getElementById('cartonGroup2').hidden = true;
+          document.getElementById('cartonGroup3').hidden = true;
+          document.getElementById('addCartonBtn').hidden = false;
           lastMatchKey = ''; hTouched = false; wTouched = false;
           document.getElementById('palletL').value = '';
           document.getElementById('palletW').value = '';
