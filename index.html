@@ -114,6 +114,9 @@
       .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
       .dims-2 { grid-template-columns: repeat(2, 1fr); }
       .dims-4 { grid-template-columns: repeat(4, 1fr); }
+      .carton-group { margin-top: 14px; }
+      .carton-group h3 { font-size: .95rem; margin: 0 0 2px; }
+      .breakdown { margin-top: 12px; font-size: .92rem; line-height: 1.7; }
       @media (max-width: 560px) { .dims-4 { grid-template-columns: repeat(2, 1fr); } .dims-2 { grid-template-columns: 1fr 1fr; } }
       .unit-note { font-size: .8rem; color: var(--ink-soft); margin-top: 8px; }
 
@@ -192,42 +195,51 @@
   <body>
     <div class="wrap">
       <h1>棧板計算小工具</h1>
-      <p class="lede">輸入總箱數、紙箱尺寸（mm）與棧板尺寸，重點算出要疊幾層、加上棧板後的整板總高度與總毛重。</p>
+      <p class="lede">輸入每種紙箱的箱數、尺寸（mm）與棧板尺寸，重點算出要疊幾層、加上棧板後的整板總高度與總毛重。</p>
 
       <!-- 貨物總量 -->
       <section class="card" aria-labelledby="h-total">
-        <h2 id="h-total">貨物總量 <span class="hint">不用分批列出，只填合計即可；箱數可寫成 6+1</span></h2>
+        <h2 id="h-total">貨物總量 <span class="hint">箱數在下方紙箱區依種類填寫</span></h2>
         <div class="dims dims-2">
-          <div>
-            <label for="totalBoxes">總箱數（箱）</label>
-            <input type="text" id="totalBoxes" inputmode="numeric" placeholder="例：24 或 6+1+16+1" />
-          </div>
           <div>
             <label for="goodsWeight">貨物毛重合計（kg）</label>
             <input type="number" id="goodsWeight" inputmode="decimal" min="0" step="any" placeholder="例：264.31" />
           </div>
         </div>
-        <p class="unit-note">多批貨放在同一棧板時，先把箱數與毛重加總後填入這裡即可。</p>
+        <p class="unit-note">多批貨放在同一棧板時，毛重先加總填入這裡；箱數依紙箱種類在下方分別填寫。</p>
       </section>
 
       <!-- 紙箱尺寸 -->
       <section class="card" aria-labelledby="h-carton">
-        <h2 id="h-carton">紙箱尺寸 <span class="hint">單位 mm，同一棧板以同一個紙箱尺寸計算</span></h2>
-        <div class="dims">
-          <div>
-            <label for="cartonL">長（mm）</label>
-            <input type="number" id="cartonL" inputmode="decimal" min="0" step="any" placeholder="例：240" />
-          </div>
-          <div>
-            <label for="cartonW">寬（mm）</label>
-            <input type="number" id="cartonW" inputmode="decimal" min="0" step="any" placeholder="例：240" />
-          </div>
-          <div>
-            <label for="cartonH">高（mm）</label>
-            <input type="number" id="cartonH" inputmode="decimal" min="0" step="any" placeholder="例：130" />
+        <h2 id="h-carton">紙箱尺寸 <span class="hint">單位 mm；同一棧板有 2–3 種紙箱時，分別填在紙箱 2、紙箱 3</span></h2>
+        <div class="carton-group">
+          <h3>紙箱 1 （必填）</h3>
+          <div class="dims dims-4">
+            <div><label for="boxes">箱數（箱）</label><input type="text" id="boxes" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
+            <div><label for="cartonL">長（mm）</label><input type="number" id="cartonL" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonW">寬（mm）</label><input type="number" id="cartonW" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonH">高（mm）</label><input type="number" id="cartonH" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
           </div>
         </div>
-        <p class="unit-note">紙箱尺寸以 mm 輸入，計算時自動換算成公分（10 mm ＝ 1 公分）；結果的整板尺寸與高度仍以公分顯示。</p>
+        <div class="carton-group">
+          <h3>紙箱 2 （選填，沒有就留空）</h3>
+          <div class="dims dims-4">
+            <div><label for="boxes2">箱數（箱）</label><input type="text" id="boxes2" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
+            <div><label for="cartonL2">長（mm）</label><input type="number" id="cartonL2" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonW2">寬（mm）</label><input type="number" id="cartonW2" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonH2">高（mm）</label><input type="number" id="cartonH2" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
+          </div>
+        </div>
+        <div class="carton-group">
+          <h3>紙箱 3 （選填，沒有就留空）</h3>
+          <div class="dims dims-4">
+            <div><label for="boxes3">箱數（箱）</label><input type="text" id="boxes3" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
+            <div><label for="cartonL3">長（mm）</label><input type="number" id="cartonL3" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonW3">寬（mm）</label><input type="number" id="cartonW3" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label for="cartonH3">高（mm）</label><input type="number" id="cartonH3" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
+          </div>
+        </div>
+        <p class="unit-note">每種紙箱各自計算每層箱數與層數，貨物高度為各種類高度相加。紙箱尺寸以 mm 輸入，計算時自動換算成公分；結果仍以公分顯示。</p>
       </section>
 
       <!-- 棧板尺寸 -->
@@ -270,6 +282,7 @@
           <div class="stat"><div class="k">貨物高度（不含棧板）</div><div class="v" id="rCargoH">—</div></div>
           <div class="stat"><div class="k">體積（才）</div><div class="v" id="rCbm">—</div></div>
         </div>
+        <div class="breakdown" id="breakdown"></div>
         <button type="button" class="copy-btn" id="copyBtn">複製結果文字</button>
       </section>
 
@@ -291,7 +304,7 @@
       <div class="actions-row">
         <button type="button" class="reset-btn" id="resetBtn">清除重填</button>
       </div>
-      <p class="foot-note">整板總高度 = 紙箱高 × 層數 ＋ 棧板高度；總毛重 = 貨物毛重合計 ＋ 棧板＋上蓋／四邊條（側板與支柱已含在固定重量內）。</p>
+      <p class="foot-note">整板總高度 = 各種紙箱（紙箱高 × 層數）相加 ＋ 棧板高度；總毛重 = 貨物毛重合計 ＋ 棧板＋上蓋／四邊條（側板與支柱已含在固定重量內）。</p>
     </div>
 
     <script>
@@ -358,20 +371,9 @@
         }
 
         function calc() {
-          // 貨物總量（不分批）
-          var boxInput = document.getElementById('totalBoxes');
-          var parsed = parseBoxes(boxInput.value);
-          boxInput.classList.toggle('invalid', !parsed.ok);
-          var boxesBad = !parsed.ok;
-          var totalBoxes = parsed.value;
           var goodsWeight = num('goodsWeight');
-
-          // 尺寸（紙箱以 mm 輸入，換算成公分計算；棧板以公分輸入）
-          var clMm = num('cartonL'), cwMm = num('cartonW'), chMm = num('cartonH');
-          var cl = clMm / 10, cw = cwMm / 10, ch = chMm / 10;
           var pl = num('palletL'), pw = num('palletW'), ph = num('palletH'), pwt = num('palletWeight');
 
-          // 尺寸對照帶入說明（只顯示帶入的數值；欄位被改過時提醒以目前輸入為準）
           var sizeSpec = (pl > 0 && pw > 0) ? findSize(pl, pw) : null;
           var specNote = document.getElementById('specNote');
           if (sizeSpec) {
@@ -385,35 +387,55 @@
             specNote.textContent = '';
           }
 
-          var warn = document.getElementById('warnBox');
+          // 三種紙箱各自計算
           var warnMsg = '';
-          if (boxesBad) warnMsg = '箱數欄位有無法辨識的寫法，請用數字，或用 + 號相加（例如 6+1）。';
+          var groups = [];
+          var totalBoxes = 0, cargoH = 0, totalLayers = 0;
+          ['', '2', '3'].forEach(function (suffix, idx) {
+            var boxInput = document.getElementById('boxes' + suffix);
+            var parsed = parseBoxes(boxInput.value);
+            boxInput.classList.toggle('invalid', !parsed.ok);
+            if (!parsed.ok && !warnMsg) warnMsg = '紙箱 ' + (idx + 1) + ' 的箱數有無法辨識的寫法，請用數字，或用 + 號相加（例如 6+1）。';
+            var clMm = num('cartonL' + suffix), cwMm = num('cartonW' + suffix), chMm = num('cartonH' + suffix);
+            var cl = clMm / 10, cw = cwMm / 10, ch = chMm / 10;
+            var active = parsed.value > 0 || clMm > 0 || cwMm > 0 || chMm > 0;
+            var perLayer = 0, alongL = 0, alongW = 0;
+            if (cl > 0 && cw > 0 && pl > 0 && pw > 0) {
+              var aL = Math.floor(pl / cl), aW = Math.floor(pw / cw);
+              var bL = Math.floor(pl / cw), bW = Math.floor(pw / cl);
+              if (aL * aW >= bL * bW) { alongL = aL; alongW = aW; }
+              else { alongL = bL; alongW = bW; }
+              perLayer = alongL * alongW;
+              if (active && perLayer === 0 && !warnMsg) warnMsg = '紙箱 ' + (idx + 1) + ' 的尺寸放不進目前的棧板，請確認紙箱與棧板尺寸。';
+            }
+            var layers = perLayer > 0 && parsed.value > 0 ? Math.ceil(parsed.value / perLayer) : 0;
+            var lastLayer = layers > 0 ? parsed.value - (layers - 1) * perLayer : 0;
+            var height = layers * ch;
+            var complete = parsed.value > 0 && perLayer > 0 && ch > 0;
+            if (active && !complete && !warnMsg && pl > 0 && pw > 0) {
+              warnMsg = '紙箱 ' + (idx + 1) + ' 還沒填完整，請確認箱數與長、寬、高都有填。';
+            }
+            groups.push({ idx: idx + 1, boxes: parsed.value, clMm: clMm, cwMm: cwMm, chMm: chMm, cl: cl, cw: cw, ch: ch, perLayer: perLayer, alongL: alongL, alongW: alongW, layers: layers, lastLayer: lastLayer, height: height, active: active, complete: complete });
+            totalBoxes += parsed.value;
+            cargoH += height;
+            totalLayers += layers;
+          });
 
-          // 每層排列：比較兩種方向
-          var perLayer = 0, alongL = 0, alongW = 0;
-          if (cl > 0 && cw > 0 && pl > 0 && pw > 0) {
-            var aL = Math.floor(pl / cl), aW = Math.floor(pw / cw);
-            var bL = Math.floor(pl / cw), bW = Math.floor(pw / cl);
-            if (aL * aW >= bL * bW) { alongL = aL; alongW = aW; }
-            else { alongL = bL; alongW = bW; }
-            perLayer = alongL * alongW;
-            if (perLayer === 0 && !warnMsg) warnMsg = '這個紙箱尺寸放不進目前的棧板，請確認紙箱與棧板尺寸。';
-          }
-          if (!warnMsg && cl > 0 && cw > 0 && (pl <= 0 || pw <= 0)) {
+          var anyActive = groups.some(function (g) { return g.active; });
+          if (!warnMsg && anyActive && (pl <= 0 || pw <= 0)) {
             warnMsg = '請輸入這次使用的棧板長與寬，才能計算每層可以放幾箱。';
           }
+          var warn = document.getElementById('warnBox');
           warn.textContent = warnMsg;
           warn.classList.toggle('show', !!warnMsg);
 
-          var layers = perLayer > 0 && totalBoxes > 0 ? Math.ceil(totalBoxes / perLayer) : 0;
-          var lastLayer = layers > 0 ? totalBoxes - (layers - 1) * perLayer : 0;
-          var cargoH = layers * ch;
           var totalH = cargoH + ph;
           var totalWeight = goodsWeight + pwt;
           var cbm = pl * pw * totalH / 1000000;
-          var tsai = cbm * 35.3147; // 1 立方公尺 = 35.3147 才（1 才 = 1 立方英尺）
+          var tsai = cbm * 35.3147;
+          var ready = anyActive && groups.every(function (g) { return !g.active || g.complete; }) && totalBoxes > 0 && !warnMsg;
+          var first = groups.filter(function (g) { return g.active; })[0];
 
-          var ready = totalBoxes > 0 && perLayer > 0 && ch > 0;
           var bigDims = document.getElementById('bigDims');
           var rTotalH = document.getElementById('rTotalH');
           var rWeight = document.getElementById('rWeight');
@@ -422,77 +444,77 @@
           var rLayers = document.getElementById('rLayers');
           var rCargoH = document.getElementById('rCargoH');
           var rCbm = document.getElementById('rCbm');
+          var breakdown = document.getElementById('breakdown');
 
           if (ready) {
             bigDims.innerHTML = fmt(pl, 1) + '<span class="dim-sep">×</span>' + fmt(pw, 1) + '<span class="dim-sep">×</span>' + fmt(totalH);
             rTotalH.innerHTML = '<em>' + fmt(totalH) + '</em> <small>公分</small>';
             rWeight.innerHTML = fmt(totalWeight) + ' <small>kg</small>';
             rBoxes.innerHTML = totalBoxes + ' <small>箱</small>';
-            rPerLayer.innerHTML = perLayer + ' <small>箱（' + alongL + ' × ' + alongW + '）</small>';
-            rLayers.innerHTML = layers + ' <small>層</small>' + (layers > 1 ? ' <small>最上層 ' + lastLayer + ' 箱</small>' : '');
+            rPerLayer.innerHTML = groups.filter(function (g) { return g.active; }).map(function (g) { return g.perLayer; }).join(' / ') + ' <small>箱</small>';
+            rLayers.innerHTML = totalLayers + ' <small>層</small>';
             rCargoH.innerHTML = fmt(cargoH) + ' <small>公分</small>';
             rCbm.innerHTML = fmt(tsai, 1) + ' <small>才</small> <small>（' + fmt(cbm, 3) + ' 立方公尺）</small>';
+            breakdown.innerHTML = groups.filter(function (g) { return g.active; }).map(function (g) {
+              return '紙箱 ' + g.idx + '：' + g.boxes + ' 箱，每層 ' + g.perLayer + ' 箱（' + g.alongL + ' × ' + g.alongW + '），' + g.layers + ' 層' + (g.layers > 1 ? '（最上層 ' + g.lastLayer + ' 箱）' : '') + '，高度 ' + fmt(g.height) + ' 公分';
+            }).join('<br>');
           } else {
             bigDims.textContent = '— × — × —';
-            rTotalH.textContent = '—'; rWeight.textContent = '—'; rBoxes.textContent = '—'; rPerLayer.textContent = '—';
+            rTotalH.textContent = '—'; rWeight.textContent = '—'; rPerLayer.textContent = '—';
             rLayers.textContent = '—'; rCargoH.textContent = '—'; rCbm.textContent = '—';
-            if (perLayer > 0) rPerLayer.innerHTML = perLayer + ' <small>箱（' + alongL + ' × ' + alongW + '）</small>';
-            if (totalBoxes > 0) rBoxes.innerHTML = totalBoxes + ' <small>箱</small>';
+            rBoxes.innerHTML = totalBoxes > 0 ? totalBoxes + ' <small>箱</small>' : '—';
+            breakdown.innerHTML = '';
           }
 
-          // 排列圖
+          // 排列圖：俯視圖顯示第一種紙箱，側面圖顯示全部層數
           var topView = document.getElementById('topView');
           var topCaption = document.getElementById('topCaption');
           topView.innerHTML = '';
-          if (perLayer > 0 && perLayer <= 200) {
-            topView.style.gridTemplateColumns = 'repeat(' + alongL + ', 1fr)';
-            var ratio = (alongL >= alongW) ? (cl / cw) : (cw / cl);
-            for (var i = 0; i < perLayer; i++) {
+          if (first && first.perLayer > 0 && first.perLayer <= 200) {
+            topView.style.gridTemplateColumns = 'repeat(' + first.alongL + ', 1fr)';
+            var ratio = (first.alongL >= first.alongW) ? (first.cl / first.cw) : (first.cw / first.cl);
+            for (var i = 0; i < first.perLayer; i++) {
               var cell = document.createElement('div');
               cell.className = 'cell';
               cell.style.aspectRatio = (isFinite(ratio) && ratio > 0 ? ratio : 1) + ' / 1';
               topView.appendChild(cell);
             }
-            topCaption.textContent = '每層 ' + perLayer + ' 箱：沿棧板長邊 ' + alongL + ' 箱、寬邊 ' + alongW + ' 箱。外框為棧板 ' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分。';
-          } else if (perLayer > 200) {
-            topView.style.gridTemplateColumns = '1fr';
-            var cell2 = document.createElement('div');
-            cell2.className = 'cell';
-            topView.appendChild(cell2);
-            topCaption.textContent = '每層 ' + perLayer + ' 箱（數量較多，示意圖略）。';
+            topCaption.textContent = '紙箱 ' + first.idx + ' 每層 ' + first.perLayer + ' 箱：沿棧板長邊 ' + first.alongL + ' 箱、寬邊 ' + first.alongW + ' 箱。外框為棧板 ' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分。';
           } else {
             topView.style.gridTemplateColumns = '1fr';
             var cell3 = document.createElement('div');
             cell3.className = 'cell';
             topView.appendChild(cell3);
-            topCaption.textContent = '填入紙箱與棧板尺寸後顯示每層排列。';
+            topCaption.textContent = first && first.perLayer > 200 ? '每層箱數較多，示意圖略。' : '填入紙箱與棧板尺寸後顯示每層排列。';
           }
 
           var sideView = document.getElementById('sideView');
           var sideCaption = document.getElementById('sideCaption');
           sideView.innerHTML = '<div class="base"></div>';
-          if (layers > 0) {
-            var showLayers = Math.min(layers, 30);
-            for (var j = 0; j < showLayers; j++) {
-              var bar = document.createElement('div');
-              bar.className = 'layer';
-              sideView.appendChild(bar);
-            }
-            sideCaption.textContent = '共 ' + layers + ' 層' + (layers > 30 ? '（圖示前 30 層）' : '') + '，棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
+          if (totalLayers > 0) {
+            var shown = 0;
+            groups.forEach(function (g) {
+              for (var j = 0; j < g.layers && shown < 30; j++, shown++) {
+                var bar = document.createElement('div');
+                bar.className = 'layer';
+                sideView.appendChild(bar);
+              }
+            });
+            sideCaption.textContent = '共 ' + totalLayers + ' 層' + (totalLayers > 30 ? '（圖示前 30 層）' : '') + '，棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
           } else {
             sideCaption.textContent = '棕色為棧板本體。';
           }
 
-          // 複製用文字
           if (ready) {
             var lines = [];
             lines.push('棧板計算結果');
             lines.push('總箱數：' + totalBoxes + ' 箱');
             lines.push('貨物毛重合計：' + fmt(goodsWeight) + ' kg');
-            lines.push('紙箱尺寸：' + fmt(clMm, 1) + ' × ' + fmt(cwMm, 1) + ' × ' + fmt(chMm, 1) + ' mm');
-            lines.push('每層 ' + perLayer + ' 箱（' + alongL + ' × ' + alongW + '），共 ' + layers + ' 層' + (layers > 1 ? '，最上層 ' + lastLayer + ' 箱' : ''));
+            groups.filter(function (g) { return g.active; }).forEach(function (g) {
+              lines.push('紙箱 ' + g.idx + '：' + g.boxes + ' 箱，尺寸 ' + fmt(g.clMm, 1) + ' × ' + fmt(g.cwMm, 1) + ' × ' + fmt(g.chMm, 1) + ' mm，每層 ' + g.perLayer + ' 箱（' + g.alongL + ' × ' + g.alongW + '），共 ' + g.layers + ' 層' + (g.layers > 1 ? '，最上層 ' + g.lastLayer + ' 箱' : '') + '，高度 ' + fmt(g.height) + ' 公分');
+            });
             lines.push('棧板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分，棧板高度 ' + fmt(ph, 1) + ' 公分');
-            lines.push('貨物高度：' + fmt(cargoH) + ' 公分（紙箱高 × ' + layers + ' 層）');
+            lines.push('貨物高度：' + fmt(cargoH) + ' 公分（各種紙箱高度相加）');
             lines.push('整板總高度：' + fmt(totalH) + ' 公分（貨物高度 ＋ 棧板高度）');
             lines.push('整板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' × ' + fmt(totalH) + ' 公分');
             lines.push('總毛重：' + fmt(totalWeight) + ' kg（含棧板＋上蓋／四邊條 ' + fmt(pwt) + ' kg，側板與支柱已含在固定重量內）');
@@ -504,9 +526,8 @@
         }
 
         document.getElementById('resetBtn').addEventListener('click', function () {
-          document.getElementById('totalBoxes').value = '';
           document.getElementById('goodsWeight').value = '';
-          ['cartonL', 'cartonW', 'cartonH'].forEach(function (id) { document.getElementById(id).value = ''; });
+          ['boxes', 'cartonL', 'cartonW', 'cartonH', 'boxes2', 'cartonL2', 'cartonW2', 'cartonH2', 'boxes3', 'cartonL3', 'cartonW3', 'cartonH3'].forEach(function (id) { document.getElementById(id).value = ''; });
           lastMatchKey = ''; hTouched = false; wTouched = false;
           document.getElementById('palletL').value = '';
           document.getElementById('palletW').value = '';
