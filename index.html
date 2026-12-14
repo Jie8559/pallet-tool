@@ -211,33 +211,17 @@
 
       <!-- 紙箱尺寸 -->
       <section class="card" aria-labelledby="h-carton">
-        <h2 id="h-carton">紙箱尺寸 <span class="hint">單位 mm；同一棧板有 2–3 種紙箱時，分別填在紙箱 2、紙箱 3</span></h2>
+        <h2 id="h-carton">紙箱尺寸 <span class="hint">單位 mm；同一棧板有多種紙箱時，按＋新增</span></h2>
+        <div id="cartonGroups">
         <div class="carton-group">
-          <h3>紙箱 1 （必填）</h3>
+          <h3>紙箱 1</h3>
           <div class="dims dims-4">
-            <div><label for="boxes">箱數（箱）</label><input type="text" id="boxes" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
-            <div><label for="cartonL">長（mm）</label><input type="number" id="cartonL" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonW">寬（mm）</label><input type="number" id="cartonW" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonH">高（mm）</label><input type="number" id="cartonH" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
+            <div><label>箱數（箱）</label><input type="text" class="c-boxes" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
+            <div><label>長（mm）</label><input type="number" class="c-l" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label>寬（mm）</label><input type="number" class="c-w" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
+            <div><label>高（mm）</label><input type="number" class="c-h" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
           </div>
         </div>
-        <div class="carton-group" id="cartonGroup2" hidden>
-          <h3>紙箱 2 （選填，沒有就留空）</h3>
-          <div class="dims dims-4">
-            <div><label for="boxes2">箱數（箱）</label><input type="text" id="boxes2" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
-            <div><label for="cartonL2">長（mm）</label><input type="number" id="cartonL2" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonW2">寬（mm）</label><input type="number" id="cartonW2" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonH2">高（mm）</label><input type="number" id="cartonH2" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
-          </div>
-        </div>
-        <div class="carton-group" id="cartonGroup3" hidden>
-          <h3>紙箱 3 （選填，沒有就留空）</h3>
-          <div class="dims dims-4">
-            <div><label for="boxes3">箱數（箱）</label><input type="text" id="boxes3" inputmode="numeric" placeholder="例：24 或 6+1" /></div>
-            <div><label for="cartonL3">長（mm）</label><input type="number" id="cartonL3" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonW3">寬（mm）</label><input type="number" id="cartonW3" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>
-            <div><label for="cartonH3">高（mm）</label><input type="number" id="cartonH3" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>
-          </div>
         </div>
         <button type="button" class="reset-btn" id="addCartonBtn" style="margin-top:14px">＋ 新增一種紙箱</button>
         <p class="unit-note">每種紙箱各自計算每層箱數與層數，貨物高度為各種類高度相加。紙箱尺寸以 mm 輸入，計算時自動換算成公分；結果仍以公分顯示。</p>
@@ -388,16 +372,18 @@
             specNote.textContent = '';
           }
 
-          // 三種紙箱各自計算
+          // 每種紙箱各自計算（數量不限）
           var warnMsg = '';
           var groups = [];
           var totalBoxes = 0, cargoH = 0, totalLayers = 0;
-          ['', '2', '3'].forEach(function (suffix, idx) {
-            var boxInput = document.getElementById('boxes' + suffix);
+          var groupEls = document.querySelectorAll('#cartonGroups .carton-group');
+          groupEls.forEach(function (el, idx) {
+            var boxInput = el.querySelector('.c-boxes');
             var parsed = parseBoxes(boxInput.value);
             boxInput.classList.toggle('invalid', !parsed.ok);
             if (!parsed.ok && !warnMsg) warnMsg = '紙箱 ' + (idx + 1) + ' 的箱數有無法辨識的寫法，請用數字，或用 + 號相加（例如 6+1）。';
-            var clMm = num('cartonL' + suffix), cwMm = num('cartonW' + suffix), chMm = num('cartonH' + suffix);
+            function gv(sel) { var v = parseFloat(el.querySelector(sel).value); return isNaN(v) || v < 0 ? 0 : v; }
+            var clMm = gv('.c-l'), cwMm = gv('.c-w'), chMm = gv('.c-h');
             var cl = clMm / 10, cw = cwMm / 10, ch = chMm / 10;
             var active = parsed.value > 0 || clMm > 0 || cwMm > 0 || chMm > 0;
             var perLayer = 0, alongL = 0, alongW = 0;
@@ -528,19 +514,26 @@
 
         var addCartonBtn = document.getElementById('addCartonBtn');
         addCartonBtn.addEventListener('click', function () {
-          var g2 = document.getElementById('cartonGroup2');
-          var g3 = document.getElementById('cartonGroup3');
-          if (g2.hidden) { g2.hidden = false; }
-          else if (g3.hidden) { g3.hidden = false; addCartonBtn.hidden = true; }
+          var container = document.getElementById('cartonGroups');
+          var n = container.querySelectorAll('.carton-group').length + 1;
+          var div = document.createElement('div');
+          div.className = 'carton-group';
+          div.innerHTML = '<h3>紙箱 ' + n + '</h3>' +
+            '<div class="dims dims-4">' +
+            '<div><label>箱數（箱）</label><input type="text" class="c-boxes" inputmode="numeric" placeholder="例：24 或 6+1" /></div>' +
+            '<div><label>長（mm）</label><input type="number" class="c-l" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>' +
+            '<div><label>寬（mm）</label><input type="number" class="c-w" inputmode="decimal" min="0" step="any" placeholder="例：240" /></div>' +
+            '<div><label>高（mm）</label><input type="number" class="c-h" inputmode="decimal" min="0" step="any" placeholder="例：130" /></div>' +
+            '</div>';
+          container.appendChild(div);
           calc();
         });
 
         document.getElementById('resetBtn').addEventListener('click', function () {
           document.getElementById('goodsWeight').value = '';
-          ['boxes', 'cartonL', 'cartonW', 'cartonH', 'boxes2', 'cartonL2', 'cartonW2', 'cartonH2', 'boxes3', 'cartonL3', 'cartonW3', 'cartonH3'].forEach(function (id) { document.getElementById(id).value = ''; });
-          document.getElementById('cartonGroup2').hidden = true;
-          document.getElementById('cartonGroup3').hidden = true;
-          document.getElementById('addCartonBtn').hidden = false;
+          var container = document.getElementById('cartonGroups');
+          while (container.querySelectorAll('.carton-group').length > 1) container.removeChild(container.lastElementChild);
+          container.querySelectorAll('input').forEach(function (input) { input.value = ''; });
           lastMatchKey = ''; hTouched = false; wTouched = false;
           document.getElementById('palletL').value = '';
           document.getElementById('palletW').value = '';
