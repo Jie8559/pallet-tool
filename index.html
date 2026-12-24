@@ -417,8 +417,11 @@
           warn.textContent = warnMsg;
           warn.classList.toggle('show', !!warnMsg);
 
-          var totalH = cargoH + ph;
-          var totalWeight = goodsWeight + pwt;
+          var pallets = totalLayers > 4 ? Math.ceil(totalLayers / 4) : 1;
+          var layersPerPallet = pallets > 1 ? Math.ceil(totalLayers / pallets) : totalLayers;
+          var cargoHPerPallet = totalLayers > 0 ? cargoH * layersPerPallet / totalLayers : cargoH;
+          var totalH = cargoHPerPallet + ph;
+          var totalWeight = goodsWeight + pwt * pallets;
           var cbm = pl * pw * totalH / 1000000;
           var tsai = cbm * 35.3147;
           var ready = anyActive && groups.every(function (g) { return !g.active || g.complete; }) && totalBoxes > 0 && !warnMsg;
@@ -440,8 +443,8 @@
             rWeight.innerHTML = fmt(totalWeight) + ' <small>kg</small>';
             rBoxes.innerHTML = totalBoxes + ' <small>箱</small>';
             rPerLayer.innerHTML = groups.filter(function (g) { return g.active; }).map(function (g) { return g.perLayer; }).join(' / ') + ' <small>箱</small>';
-            rLayers.innerHTML = totalLayers + ' <small>層</small>';
-            rCargoH.innerHTML = fmt(cargoH) + ' <small>公分</small>';
+            rLayers.innerHTML = totalLayers + ' <small>層</small>' + (pallets > 1 ? '（分 ' + pallets + ' 板，每板最多 ' + layersPerPallet + ' 層）' : '');
+            rCargoH.innerHTML = fmt(cargoHPerPallet) + ' <small>公分' + (pallets > 1 ? '／板' : '') + '</small>';
             rCbm.innerHTML = fmt(tsai, 1) + ' <small>才</small> <small>（' + fmt(cbm, 3) + ' 立方公尺）</small>';
             breakdown.innerHTML = groups.filter(function (g) { return g.active; }).map(function (g) {
               return '紙箱 ' + g.idx + '：' + g.boxes + ' 箱，每層 ' + g.perLayer + ' 箱（' + g.alongL + ' × ' + g.alongW + '），' + g.layers + ' 層' + (g.layers > 1 ? '（最上層 ' + g.lastLayer + ' 箱）' : '') + '，高度 ' + fmt(g.height) + ' 公分';
@@ -502,10 +505,11 @@
               lines.push('紙箱 ' + g.idx + '：' + g.boxes + ' 箱，尺寸 ' + fmt(g.clMm, 1) + ' × ' + fmt(g.cwMm, 1) + ' × ' + fmt(g.chMm, 1) + ' mm，每層 ' + g.perLayer + ' 箱（' + g.alongL + ' × ' + g.alongW + '），共 ' + g.layers + ' 層' + (g.layers > 1 ? '，最上層 ' + g.lastLayer + ' 箱' : '') + '，高度 ' + fmt(g.height) + ' 公分');
             });
             lines.push('棧板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分，棧板高度 ' + fmt(ph, 1) + ' 公分');
-            lines.push('貨物高度：' + fmt(cargoH) + ' 公分（各種紙箱高度相加）');
+            lines.push('棧板數：' + pallets + ' 板' + (pallets > 1 ? '（超過 4 層自動分板，每板最多 ' + layersPerPallet + ' 層）' : ''));
+            lines.push('貨物高度：' + fmt(cargoHPerPallet) + ' 公分' + (pallets > 1 ? '／板' : '（各種紙箱高度相加）'));
             lines.push('整板總高度：' + fmt(totalH) + ' 公分（貨物高度 ＋ 棧板高度）');
             lines.push('整板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' × ' + fmt(totalH) + ' 公分');
-            lines.push('總毛重：' + fmt(totalWeight) + ' kg（含棧板＋上蓋／四邊條 ' + fmt(pwt) + ' kg，側板與支柱已含在固定重量內）');
+            lines.push('總毛重：' + fmt(totalWeight) + ' kg（含棧板＋上蓋／四邊條 ' + fmt(pwt) + ' kg × ' + pallets + ' 板，側板與支柱已含在固定重量內）');
             lines.push('體積：' + fmt(tsai, 1) + ' 才（' + fmt(cbm, 3) + ' 立方公尺）');
             lastSummary = lines.join('\n');
           } else {
