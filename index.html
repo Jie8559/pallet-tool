@@ -420,7 +420,7 @@
           warn.classList.toggle('show', !!warnMsg);
 
           var pallets = totalLayers > 4 ? Math.ceil(totalLayers / 4) : 1;
-          var layersPerPallet = pallets > 1 ? Math.ceil(totalLayers / pallets) : totalLayers;
+          var layersPerPallet = Math.min(4, totalLayers);
           var cargoHPerPallet = totalLayers > 0 ? cargoH * layersPerPallet / totalLayers : cargoH;
           var totalH = cargoHPerPallet + ph;
           var totalWeight = goodsWeight + pwt * pallets;
