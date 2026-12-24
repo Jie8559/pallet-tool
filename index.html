@@ -429,7 +429,10 @@
           var cargoHPerPallet = totalLayers > 0 ? cargoH * layersPerPallet / totalLayers : cargoH;
           var totalH = cargoHPerPallet + ph;
           var totalWeight = goodsWeight + pwt * pallets;
-          var cbm = pl * pw * totalH / 1000000;
+          var sumH = 0;
+          if (pallets > 1) { var remH = totalLayers; for (var phI = 0; phI < pallets; phI++) { var layH = Math.min(maxLayers, remH); remH -= layH; sumH += cargoH * layH / totalLayers + ph; } }
+          else sumH = totalH;
+          var cbm = pl * pw * sumH / 1000000;
           var tsai = cbm * 35.3147;
           var ready = anyActive && groups.every(function (g) { return !g.active || g.complete; }) && totalBoxes > 0 && !warnMsg;
           var first = groups.filter(function (g) { return g.active; })[0];
