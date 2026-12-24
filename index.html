@@ -175,7 +175,9 @@
         border-radius: 3px;
         min-height: 14px;
       }
-      .sideview { display: flex; flex-direction: column-reverse; gap: 2px; width: 120px; }
+      .sideview { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+      .pallet-stack { display: flex; flex-direction: column-reverse; gap: 2px; width: 110px; }
+      .pallet-label { font-size: .8rem; font-weight: 700; text-align: center; margin-top: 4px; }
       .sideview .layer { background: var(--box-fill); border: 1.5px solid var(--box-line); border-radius: 2px; height: 13px; }
       .sideview .base { background: var(--pallet-fill); border-radius: 2px; height: 9px; }
       .diagram figcaption { font-size: .8rem; color: var(--ink-soft); margin-top: 6px; }
@@ -481,18 +483,31 @@
 
           var sideView = document.getElementById('sideView');
           var sideCaption = document.getElementById('sideCaption');
-          sideView.innerHTML = '<div class="base"></div>';
+          sideView.innerHTML = '';
           if (totalLayers > 0) {
-            var shown = 0;
-            groups.forEach(function (g) {
-              for (var j = 0; j < g.layers && shown < 30; j++, shown++) {
+            var remaining = totalLayers;
+            for (var pi = 1; pi <= pallets; pi++) {
+              var thisLayers = Math.min(layersPerPallet, remaining);
+              remaining -= thisLayers;
+              var wrap = document.createElement('div');
+              var stack = document.createElement('div');
+              stack.className = 'pallet-stack';
+              stack.innerHTML = '<div class="base"></div>';
+              for (var j = 0; j < thisLayers; j++) {
                 var bar = document.createElement('div');
                 bar.className = 'layer';
-                sideView.appendChild(bar);
+                stack.appendChild(bar);
               }
-            });
-            sideCaption.textContent = '共 ' + totalLayers + ' 層' + (totalLayers > 30 ? '（圖示前 30 層）' : '') + '，棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
+              var label = document.createElement('div');
+              label.className = 'pallet-label';
+              label.textContent = '第 ' + pi + ' 板：' + thisLayers + ' 層';
+              wrap.appendChild(stack);
+              wrap.appendChild(label);
+              sideView.appendChild(wrap);
+            }
+            sideCaption.textContent = '共 ' + totalLayers + ' 層，分 ' + pallets + ' 板（每板最多 4 層），棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
           } else {
+            sideView.innerHTML = '<div class="pallet-stack"><div class="base"></div></div>';
             sideCaption.textContent = '棕色為棧板本體。';
           }
 
