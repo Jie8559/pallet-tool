@@ -249,9 +249,13 @@
             <label for="palletWeight">棧板＋上蓋／四邊條（kg）</label>
             <input type="number" id="palletWeight" inputmode="decimal" min="0" step="any" value="33" />
           </div>
+          <div>
+            <label for="maxLayers">每板最多層數</label>
+            <input type="number" id="maxLayers" inputmode="numeric" min="0" step="1" value="4" />
+          </div>
         </div>
         <p class="spec-note" id="specNote" hidden></p>
-        <p class="unit-note">輸入棧板長、寬後，若符合常用尺寸，會自動帶入棧板高度與「棧板＋上蓋／四邊條」重量，帶入後仍可手動修改；沒有自動帶入的欄位請自行填寫。側板與支柱為固定重量，已包含在棧板重量內，不另行計算。</p>
+        <p class="unit-note">輸入棧板長、寬後，若符合常用尺寸，會自動帶入棧板高度與「棧板＋上蓋／四邊條」重量，帶入後仍可手動修改；沒有自動帶入的欄位請自行填寫。側板與支柱為固定重量，已包含在棧板重量內，不另行計算。每板最多層數預設 4 層，客人可接受更高時直接改數字；填 0 表示不分板。</p>
       </section>
 
       <!-- 結果 -->
@@ -419,8 +423,9 @@
           warn.textContent = warnMsg;
           warn.classList.toggle('show', !!warnMsg);
 
-          var pallets = totalLayers > 4 ? Math.ceil(totalLayers / 4) : 1;
-          var layersPerPallet = Math.min(4, totalLayers);
+          var maxLayers = num('maxLayers');
+          var pallets = maxLayers > 0 && totalLayers > maxLayers ? Math.ceil(totalLayers / maxLayers) : 1;
+          var layersPerPallet = maxLayers > 0 ? Math.min(maxLayers, totalLayers) : totalLayers;
           var cargoHPerPallet = totalLayers > 0 ? cargoH * layersPerPallet / totalLayers : cargoH;
           var totalH = cargoHPerPallet + ph;
           var totalWeight = goodsWeight + pwt * pallets;
@@ -452,7 +457,7 @@
             if (pallets > 1) {
               var rem = totalLayers;
               for (var pi2 = 1; pi2 <= pallets; pi2++) {
-                var lay = Math.min(4, rem); rem -= lay;
+                var lay = Math.min(maxLayers, rem); rem -= lay;
                 var hgt = totalLayers > 0 ? cargoH * lay / totalLayers + ph : ph;
                 palletLines.push('第 ' + pi2 + ' 板：' + lay + ' 層，總高度 ' + fmt(hgt) + ' 公分（含棧板）');
               }
@@ -514,7 +519,7 @@
               wrap.appendChild(label);
               sideView.appendChild(wrap);
             }
-            sideCaption.textContent = '共 ' + totalLayers + ' 層，分 ' + pallets + ' 板（每板最多 4 層），棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
+            sideCaption.textContent = '共 ' + totalLayers + ' 層，分 ' + pallets + ' 板（每板最多 ' + maxLayers + ' 層），棕色為棧板本體（高 ' + fmt(ph, 1) + ' 公分）。';
           } else {
             sideView.innerHTML = '<div class="pallet-stack"><div class="base"></div></div>';
             sideCaption.textContent = '棕色為棧板本體。';
@@ -529,10 +534,10 @@
               lines.push('紙箱 ' + g.idx + '：' + g.boxes + ' 箱，尺寸 ' + fmt(g.clMm, 1) + ' × ' + fmt(g.cwMm, 1) + ' × ' + fmt(g.chMm, 1) + ' mm，每層 ' + g.perLayer + ' 箱（' + g.alongL + ' × ' + g.alongW + '），共 ' + g.layers + ' 層' + (g.layers > 1 ? '，最上層 ' + g.lastLayer + ' 箱' : '') + '，高度 ' + fmt(g.height) + ' 公分');
             });
             lines.push('棧板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' 公分，棧板高度 ' + fmt(ph, 1) + ' 公分');
-            lines.push('棧板數：' + pallets + ' 板' + (pallets > 1 ? '（超過 4 層自動分板，每板最多 ' + layersPerPallet + ' 層）' : ''));
+            lines.push('棧板數：' + pallets + ' 板' + (pallets > 1 ? '（超過 ' + maxLayers + ' 層自動分板，每板最多 ' + layersPerPallet + ' 層）' : ''));
             lines.push('貨物高度：' + fmt(cargoHPerPallet) + ' 公分' + (pallets > 1 ? '／板' : '（各種紙箱高度相加）'));
             lines.push('整板總高度：' + fmt(totalH) + ' 公分（貨物高度 ＋ 棧板高度）');
-            if (pallets > 1) { var rem2 = totalLayers; for (var pi3 = 1; pi3 <= pallets; pi3++) { var lay2 = Math.min(4, rem2); rem2 -= lay2; lines.push('第 ' + pi3 + ' 板：' + lay2 + ' 層，總高度 ' + fmt(cargoH * lay2 / totalLayers + ph) + ' 公分（含棧板）'); } }
+            if (pallets > 1) { var rem2 = totalLayers; for (var pi3 = 1; pi3 <= pallets; pi3++) { var lay2 = Math.min(maxLayers, rem2); rem2 -= lay2; lines.push('第 ' + pi3 + ' 板：' + lay2 + ' 層，總高度 ' + fmt(cargoH * lay2 / totalLayers + ph) + ' 公分（含棧板）'); } }
             lines.push('整板尺寸：' + fmt(pl, 1) + ' × ' + fmt(pw, 1) + ' × ' + fmt(totalH) + ' 公分');
             lines.push('總毛重：' + fmt(totalWeight) + ' kg（含棧板＋上蓋／四邊條 ' + fmt(pwt) + ' kg × ' + pallets + ' 板，側板與支柱已含在固定重量內）');
             lines.push('體積：' + fmt(tsai, 1) + ' 才（' + fmt(cbm, 3) + ' 立方公尺）');
@@ -569,6 +574,7 @@
           document.getElementById('palletW').value = '';
           document.getElementById('palletH').value = 12;
           document.getElementById('palletWeight').value = 33;
+          document.getElementById('maxLayers').value = 4;
           calc();
         });
 
